@@ -1,0 +1,18 @@
+# Common junk
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# PHP/Moodle specific
+/vendor/
+/node_modules/
+composer.lock
+package-lock.json
+.phpunit.result.cache
