@@ -38,4 +38,4 @@ This tool is the "Primary" plugin of the **OneDrive Manager Suite**. For the ful
 - **Folder Creation**: The tool automatically creates a `MoodleUploads` root folder in the connected OneDrive account. Ensure the service account has permission to create folders.
 
 ---
-*Created by the Antigravity Team for professional Moodle Environments.*
+*Created by **Soumya Ranjan Behera** Team for professional Moodle Environments.*
