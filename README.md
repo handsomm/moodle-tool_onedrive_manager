@@ -46,4 +46,4 @@ This tool is the "Primary" plugin of the **OneDrive Manager Suite**. For the ful
 
 ---
 
-_Created by Soumya Ranjan Behera for professional Moodle Environments._
+_Created by **Soumya Ranjan Behera** Team for professional Moodle Environments._
