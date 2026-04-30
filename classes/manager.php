@@ -129,11 +129,12 @@ class manager {
     }
 
     /**
-     * Get or create the folder for the current user.
+     * Get or create the folder for a specific user.
      *
+     * @param string|null $username The username, or null for current user.
      * @return string|false Folder ID.
      */
-    public function get_user_folder_id() {
+    public function get_user_folder_id($username = null) {
         global $USER;
         $service = $this->get_service();
         if (!$service) {
@@ -145,7 +146,10 @@ class manager {
             return false;
         }
 
-        $username = clean_param($USER->username, PARAM_ALPHANUMEXT);
+        if ($username === null) {
+            $username = $USER->username;
+        }
+        $username = clean_param($username, PARAM_ALPHANUMEXT);
         $fullpath = self::ROOT_FOLDER . '/' . $username;
 
         try {
@@ -168,17 +172,18 @@ class manager {
     }
 
     /**
-     * List files in the user's folder.
+     * List files in a user's folder.
      *
+     * @param string|null $username The username, or null for current user.
      * @return array
      */
-    public function list_files() {
+    public function list_files($username = null) {
         $service = $this->get_service();
         if (!$service) {
             return [];
         }
 
-        $folderid = $this->get_user_folder_id();
+        $folderid = $this->get_user_folder_id($username);
         if (!$folderid) {
             return [];
         }
@@ -354,5 +359,97 @@ class manager {
         } catch (Exception $e) {
             return false;
         }
+    }
+
+    /**
+     * Get a list of users the current user can manage files for.
+     *
+     * @return array Array of user objects (id, username, fullname).
+     */
+    public function get_accessible_users() {
+        global $USER, $DB;
+
+        $users = [];
+
+        // Always include self.
+        $users[] = (object)[
+            'id' => $USER->id,
+            'username' => $USER->username,
+            'fullname' => fullname($USER)
+        ];
+
+        $syscontext = \context_system::instance();
+        $accessible_users = [];
+
+        if (has_capability('block/onedrive_manager:viewallfiles', $syscontext)) {
+            // Admin can see everyone.
+            $allusers = $DB->get_records('user', ['deleted' => 0, 'suspended' => 0], 'lastname, firstname', 'id, username, firstname, lastname');
+            foreach ($allusers as $u) {
+                if ((int)$u->id === (int)$USER->id) {
+                    continue;
+                }
+                $accessible_users[$u->id] = (object)[
+                    'id' => $u->id,
+                    'username' => $u->username,
+                    'fullname' => fullname($u)
+                ];
+            }
+        } else {
+            // Check per course for teacher capability.
+            $mycourses = enrol_get_my_courses();
+            $teacher_course_ids = [];
+
+            foreach ($mycourses as $course) {
+                if (has_capability('block/onedrive_manager:viewstudentfiles', \context_course::instance($course->id))) {
+                    $teacher_course_ids[] = $course->id;
+                }
+            }
+
+            if (!empty($teacher_course_ids)) {
+                $studentroleids = array_keys(get_archetype_roles('student'));
+                if (empty($studentroleids)) {
+                    return $users; // No student roles defined on site.
+                }
+
+                list($insql, $params) = $DB->get_in_or_equal($teacher_course_ids, SQL_PARAMS_NAMED, 'cid');
+                list($roleinsql, $roleparams) = $DB->get_in_or_equal($studentroleids, SQL_PARAMS_NAMED, 'rid');
+                $params = array_merge($params, $roleparams);
+
+                // Get only users with Student roles in these courses.
+                $sql = "SELECT DISTINCT u.id, u.username, u.firstname, u.lastname
+                        FROM {user} u
+                        JOIN {role_assignments} ra ON ra.userid = u.id
+                        JOIN {context} c ON c.id = ra.contextid
+                        WHERE c.contextlevel = " . CONTEXT_COURSE . "
+                        AND c.instanceid $insql
+                        AND ra.roleid $roleinsql
+                        AND u.deleted = 0
+                        AND u.suspended = 0";
+
+                $students = $DB->get_records_sql($sql, $params);
+                foreach ($students as $s) {
+                    if ((int)$s->id === (int)$USER->id) {
+                        continue;
+                    }
+                    $accessible_users[$s->id] = (object)[
+                        'id' => $s->id,
+                        'username' => $s->username,
+                        'fullname' => fullname($s)
+                    ];
+                }
+            }
+        }
+
+        // Convert keyed array to indexed array.
+        $users = array_values($accessible_users);
+
+        // Always include the current user at the top.
+        array_unshift($users, (object)[
+            'id' => $USER->id,
+            'username' => $USER->username,
+            'fullname' => fullname($USER) . ' (Me)'
+        ]);
+
+        return $users;
     }
 }

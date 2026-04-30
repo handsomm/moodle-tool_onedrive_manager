@@ -24,8 +24,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026041600;        // The current plugin version (Date: YYYYMMDDXX).
+$plugin->version   = 2026043000;        // The current plugin version (Date: YYYYMMDDXX).
 $plugin->requires  = 2022041900;        // Requires this Moodle version (4.0).
-$plugin->release   = 'v1.0.0';          // Release name.
+$plugin->release   = 'v1.1.0';          // Release name.
 $plugin->maturity  = MATURITY_STABLE;   // Maturity level (MATURITY_ALPHA, MATURITY_BETA, MATURITY_RC, MATURITY_STABLE).
 $plugin->component = 'tool_onedrive_manager';

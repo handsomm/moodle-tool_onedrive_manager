@@ -43,5 +43,12 @@ if ($hassiteconfig) {
         $options
     ));
 
+    $settings->add(new admin_setting_configcheckbox(
+        'tool_onedrive_manager/teacheraccess',
+        get_string('teacheraccess', 'tool_onedrive_manager'),
+        get_string('teacheraccess_desc', 'tool_onedrive_manager'),
+        1
+    ));
+
     $ADMIN->add('tools', $settings);
 }

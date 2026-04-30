@@ -26,3 +26,5 @@ $string['pluginname'] = 'OneDrive Manager Service';
 $string['issuerid'] = 'OAuth 2.0 Service';
 $string['issuerid_desc'] = 'Select the Microsoft OAuth 2.0 service used for OneDrive interaction.';
 $string['settings'] = 'OneDrive Manager Settings';
+$string['teacheraccess'] = 'Enable Teacher access to student files';
+$string['teacheraccess_desc'] = 'If enabled, users with the "viewstudentfiles" capability (typically Teachers) can access files uploaded by students in their courses.';

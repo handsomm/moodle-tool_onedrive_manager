@@ -101,6 +101,15 @@ class rest extends \core\oauth2\rest {
                     '$select' => PARAM_RAW
                 ],
                 'response' => 'json'
+            ],
+            'simple_upload' => [
+                'endpoint' => 'https://graph.microsoft.com/v1.0/me/drive/items/{parentid}:/{filename}:/content',
+                'method' => 'put',
+                'args' => [
+                    'parentid' => PARAM_RAW,
+                    'filename' => PARAM_RAW
+                ],
+                'response' => 'json'
             ]
         ];
     }
