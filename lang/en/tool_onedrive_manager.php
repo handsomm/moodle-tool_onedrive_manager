@@ -28,3 +28,5 @@ $string['issuerid_desc'] = 'Select the Microsoft OAuth 2.0 service used for OneD
 $string['settings'] = 'OneDrive Manager Settings';
 $string['teacheraccess'] = 'Enable Teacher access to student files';
 $string['teacheraccess_desc'] = 'If enabled, users with the "viewstudentfiles" capability (typically Teachers) can access files uploaded by students in their courses.';
+$string['privacy:metadata'] = 'The OneDrive Manager Service does not store any personal data locally. It provides a connection to the external Microsoft OneDrive service.';
+$string['privacy:external:onedrive'] = 'The OneDrive Manager Service transmits user files and metadata (such as usernames) to Microsoft OneDrive for storage and retrieval.';
