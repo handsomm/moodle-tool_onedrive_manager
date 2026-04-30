@@ -24,15 +24,12 @@
 
 namespace tool_onedrive_manager;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Microsoft Graph API Rest Interface.
  */
 class rest extends \core\oauth2\rest {
-
     /**
-     * Define the functions of the rest API.
+     * Define the endpoints for the OneDrive API.
      *
      * @return array
      */
@@ -46,7 +43,7 @@ class rest extends \core\oauth2\rest {
                     '$expand' => PARAM_RAW,
                     'parent' => PARAM_RAW,
                 ],
-                'response' => 'json'
+                'response' => 'json',
             ],
             'get' => [
                 'endpoint' => 'https://graph.microsoft.com/v1.0/me/drive/items/{fileid}',
@@ -54,43 +51,43 @@ class rest extends \core\oauth2\rest {
                 'args' => [
                     'fileid' => PARAM_RAW,
                     '$select' => PARAM_RAW,
-                    '$expand' => PARAM_RAW
+                    '$expand' => PARAM_RAW,
                 ],
-                'response' => 'json'
+                'response' => 'json',
             ],
             'create_folder' => [
                 'endpoint' => 'https://graph.microsoft.com/v1.0/me/drive/items/{parentid}/children',
                 'method' => 'post',
                 'args' => [
-                    'parentid' => PARAM_RAW
+                    'parentid' => PARAM_RAW,
                 ],
-                'response' => 'json'
+                'response' => 'json',
             ],
             'create_upload' => [
                 'endpoint' => 'https://graph.microsoft.com/v1.0/me/drive/items/{parentid}:/{filename}:/createUploadSession',
                 'method' => 'post',
                 'args' => [
                     'parentid' => PARAM_RAW,
-                    'filename' => PARAM_RAW
+                    'filename' => PARAM_RAW,
                 ],
-                'response' => 'json'
+                'response' => 'json',
             ],
             'get_item_by_path' => [
                 'endpoint' => 'https://graph.microsoft.com/v1.0/me/drive/root:/{fullpath}',
                 'method' => 'get',
                 'args' => [
                     'fullpath' => PARAM_RAW,
-                    '$select' => PARAM_RAW
+                    '$select' => PARAM_RAW,
                 ],
-                'response' => 'json'
+                'response' => 'json',
             ],
             'delete' => [
                 'endpoint' => 'https://graph.microsoft.com/v1.0/me/drive/items/{fileid}',
                 'method' => 'delete',
                 'args' => [
-                    'fileid' => PARAM_RAW
+                    'fileid' => PARAM_RAW,
                 ],
-                'response' => 'json'
+                'response' => 'json',
             ],
             'search' => [
                 'endpoint' => 'https://graph.microsoft.com/v1.0/me/drive/items/{parentid}/search(q=\'{q}\')',
@@ -98,19 +95,19 @@ class rest extends \core\oauth2\rest {
                 'args' => [
                     'parentid' => PARAM_RAW,
                     'q' => PARAM_RAW,
-                    '$select' => PARAM_RAW
+                    '$select' => PARAM_RAW,
                 ],
-                'response' => 'json'
+                'response' => 'json',
             ],
             'simple_upload' => [
                 'endpoint' => 'https://graph.microsoft.com/v1.0/me/drive/items/{parentid}:/{filename}:/content',
                 'method' => 'put',
                 'args' => [
                     'parentid' => PARAM_RAW,
-                    'filename' => PARAM_RAW
+                    'filename' => PARAM_RAW,
                 ],
-                'response' => 'json'
-            ]
+                'response' => 'json',
+            ],
         ];
     }
 }

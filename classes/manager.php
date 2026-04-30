@@ -24,8 +24,6 @@
 
 namespace tool_onedrive_manager;
 
-defined('MOODLE_INTERNAL') || die();
-
 use core\oauth2\api;
 use curl;
 use Exception;
@@ -35,7 +33,6 @@ use stdClass;
  * Global OneDrive Management class.
  */
 class manager {
-
     /** @var string The root folder name in OneDrive. */
     const ROOT_FOLDER = 'MoodleUploads';
 
@@ -115,11 +112,11 @@ class manager {
             // Folder doesn't exist, create it.
             try {
                 $response = $service->call('create_folder', [
-                    'parentid' => 'root'
+                    'parentid' => 'root',
                 ], json_encode([
                     'name' => self::ROOT_FOLDER,
                     'folder' => new stdClass(),
-                    '@microsoft.graph.conflictBehavior' => 'fail'
+                    '@microsoft.graph.conflictBehavior' => 'fail',
                 ]));
                 return $response->id;
             } catch (Exception $ex) {
@@ -158,11 +155,11 @@ class manager {
         } catch (Exception $e) {
             try {
                 $response = $service->call('create_folder', [
-                    'parentid' => $rootid
+                    'parentid' => $rootid,
                 ], json_encode([
                     'name' => $username,
                     'folder' => new stdClass(),
-                    '@microsoft.graph.conflictBehavior' => 'fail'
+                    '@microsoft.graph.conflictBehavior' => 'fail',
                 ]));
                 return $response->id;
             } catch (Exception $ex) {
@@ -191,7 +188,7 @@ class manager {
         try {
             $response = $service->call('list', [
                 'parent' => $folderid,
-                '$select' => 'id,name,size,lastModifiedDateTime,webUrl,folder,@microsoft.graph.downloadUrl'
+                '$select' => 'id,name,size,lastModifiedDateTime,webUrl,folder,@microsoft.graph.downloadUrl',
             ]);
         } catch (Exception $e) {
             return [];
@@ -209,7 +206,7 @@ class manager {
                     'size' => $item->size,
                     'modified' => strtotime($item->lastModifiedDateTime),
                     'url' => $item->webUrl,
-                    'downloadurl' => $item->{'@microsoft.graph.downloadUrl'} ?? ''
+                    'downloadurl' => $item->{'@microsoft.graph.downloadUrl'} ?? '',
                 ];
             }
         }
@@ -239,11 +236,11 @@ class manager {
             // Create upload session.
             $response = $service->call('create_upload', [
                 'parentid' => $folderid,
-                'filename' => urlencode($filename)
+                'filename' => urlencode($filename),
             ], json_encode([
                 'item' => [
-                    '@microsoft.graph.conflictBehavior' => 'rename'
-                ]
+                    '@microsoft.graph.conflictBehavior' => 'rename',
+                ],
             ]));
 
             if (empty($response->uploadUrl)) {
@@ -298,7 +295,7 @@ class manager {
 
         try {
             $response = $service->call('get', [
-                'fileid' => $fileid
+                'fileid' => $fileid,
             ]);
 
             if (empty($response->{'@microsoft.graph.downloadUrl'})) {
@@ -311,7 +308,7 @@ class manager {
                 'filepath' => $destination,
                 'timeout' => 30,
                 'followlocation' => true,
-                'maxredirs' => 10
+                'maxredirs' => 10,
             ];
             $result = $c->download_one($downloadurl, null, $options);
 
@@ -353,7 +350,7 @@ class manager {
 
         try {
             $service->call('delete', [
-                'fileid' => $fileid
+                'fileid' => $fileid,
             ]);
             return true;
         } catch (Exception $e) {
@@ -375,44 +372,45 @@ class manager {
         $users[] = (object)[
             'id' => $USER->id,
             'username' => $USER->username,
-            'fullname' => fullname($USER)
+            'fullname' => fullname($USER),
         ];
 
         $syscontext = \context_system::instance();
-        $accessible_users = [];
+        $accessibleusers = [];
 
         if (has_capability('block/onedrive_manager:viewallfiles', $syscontext)) {
             // Admin can see everyone.
-            $allusers = $DB->get_records('user', ['deleted' => 0, 'suspended' => 0], 'lastname, firstname', 'id, username, firstname, lastname');
+            $allusers = $DB->get_records('user', ['deleted' => 0, 'suspended' => 0],
+                    'lastname, firstname', 'id, username, firstname, lastname');
             foreach ($allusers as $u) {
                 if ((int)$u->id === (int)$USER->id) {
                     continue;
                 }
-                $accessible_users[$u->id] = (object)[
+                $accessibleusers[$u->id] = (object)[
                     'id' => $u->id,
                     'username' => $u->username,
-                    'fullname' => fullname($u)
+                    'fullname' => fullname($u),
                 ];
             }
         } else {
             // Check per course for teacher capability.
             $mycourses = enrol_get_my_courses();
-            $teacher_course_ids = [];
+            $teachercourseids = [];
 
             foreach ($mycourses as $course) {
                 if (has_capability('block/onedrive_manager:viewstudentfiles', \context_course::instance($course->id))) {
-                    $teacher_course_ids[] = $course->id;
+                    $teachercourseids[] = $course->id;
                 }
             }
 
-            if (!empty($teacher_course_ids)) {
+            if (!empty($teachercourseids)) {
                 $studentroleids = array_keys(get_archetype_roles('student'));
                 if (empty($studentroleids)) {
                     return $users; // No student roles defined on site.
                 }
 
-                list($insql, $params) = $DB->get_in_or_equal($teacher_course_ids, SQL_PARAMS_NAMED, 'cid');
-                list($roleinsql, $roleparams) = $DB->get_in_or_equal($studentroleids, SQL_PARAMS_NAMED, 'rid');
+                [$insql, $params] = $DB->get_in_or_equal($teachercourseids, SQL_PARAMS_NAMED, 'cid');
+                [$roleinsql, $roleparams] = $DB->get_in_or_equal($studentroleids, SQL_PARAMS_NAMED, 'rid');
                 $params = array_merge($params, $roleparams);
 
                 // Get only users with Student roles in these courses.
@@ -431,23 +429,23 @@ class manager {
                     if ((int)$s->id === (int)$USER->id) {
                         continue;
                     }
-                    $accessible_users[$s->id] = (object)[
+                    $accessibleusers[$s->id] = (object)[
                         'id' => $s->id,
                         'username' => $s->username,
-                        'fullname' => fullname($s)
+                        'fullname' => fullname($s),
                     ];
                 }
             }
         }
 
         // Convert keyed array to indexed array.
-        $users = array_values($accessible_users);
+        $users = array_values($accessibleusers);
 
         // Always include the current user at the top.
         array_unshift($users, (object)[
             'id' => $USER->id,
             'username' => $USER->username,
-            'fullname' => fullname($USER) . ' (Me)'
+            'fullname' => fullname($USER) . ' (Me)',
         ]);
 
         return $users;

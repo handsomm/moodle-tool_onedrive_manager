@@ -14,8 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace tool_onedrive_manager\privacy;
-
 /**
  * Privacy Subsystem for OneDrive Manager tool.
  *
@@ -23,19 +21,17 @@ namespace tool_onedrive_manager\privacy;
  * @copyright  2026 Antigravity
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+namespace tool_onedrive_manager\privacy;
+
 use core_privacy\local\metadata\collection;
 
 /**
- * Privacy Subsystem for OneDrive Manager tool.
- *
- * @package    tool_onedrive_manager
- * @copyright  2026 Antigravity
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * Privacy Provider for OneDrive Manager tool.
  */
 class provider implements
     \core_privacy\local\metadata\null_provider,
     \core_privacy\local\metadata\provider {
-
     /**
      * Returns metadata about the data being stored by this plugin.
      *
@@ -55,9 +51,9 @@ class provider implements
     /**
      * Get the language string identifier with the component name to explain why this plugin stores no data.
      *
-     * @return  string
+     * @return string
      */
-    public static function get_reason() : string {
+    public static function get_reason(): string {
         return 'privacy:metadata';
     }
 }
