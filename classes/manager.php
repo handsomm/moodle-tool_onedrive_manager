@@ -380,8 +380,12 @@ class manager {
 
         if (has_capability('block/onedrive_manager:viewallfiles', $syscontext)) {
             // Admin can see everyone.
-            $allusers = $DB->get_records('user', ['deleted' => 0, 'suspended' => 0],
-                    'lastname, firstname', 'id, username, firstname, lastname');
+            $allusers = $DB->get_records(
+                'user',
+                ['deleted' => 0, 'suspended' => 0],
+                'lastname, firstname',
+                'id, username, firstname, lastname'
+            );
             foreach ($allusers as $u) {
                 if ((int)$u->id === (int)$USER->id) {
                     continue;
