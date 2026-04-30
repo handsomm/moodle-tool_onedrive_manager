@@ -44,6 +44,15 @@ This tool is the "Primary" plugin of the **OneDrive Manager Suite**. For the ful
 - **Connection Errors**: Ensure your Client ID and Secret are correct in the OAuth2 Service settings.
 - **Folder Creation**: The tool automatically creates a `MoodleUploads` root folder in the connected OneDrive account. Ensure the service account has permission to create folders.
 
+## 📜 Release Notes
+
+### [v1.1.0] - 2026-04-30
+- **Teacher Access**: Added capability for teachers to view student files in OneDrive.
+- **Privacy API**: Fully implemented Moodle Privacy API and declared external data transmission (GDPR).
+- **CI/CD**: Integrated GitHub Actions for automated Moodle coding standard checks.
+- **Coding Standards**: Full refactor for PSR-12 and Moodle naming conventions.
+- **New API**: Added support for file searching and simple uploads.
+
 ---
 
 _Created by **Soumya Ranjan Behera** for professional Moodle Environments._
